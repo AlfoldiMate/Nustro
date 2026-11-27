@@ -8,10 +8,11 @@ data in milliseconds. This directory is first on `NU_LIB_DIRS`, so
 with the same name as a shipped one — `git.nu`, `brew.nu`, `cargo.nu` in the
 checkout's `completions/` — shadows it.
 
-## Three ways to get one
+## Four ways to get one
 
 ```nu
 agent completion gh                          # let the agent build it from the tool's own sources
+nustro completion generate rg                # generate `extern`s from its carapace spec, fish/zsh completions, man page or --help
 nustro completion fetch docker               # vendor one from nu_scripts, plain `extern`s
 ```
 

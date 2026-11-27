@@ -19,7 +19,7 @@ status` prints it as `yours`.
 | `settings.nu` | `nustro bootstrap scaffold init`, when missing; then you | every knob in `defaults.nu` and every module's `meta.nuon`, commented out at its shipped value — generated, not copied; uncomment to override. Sourced right after `defaults.nu` |
 | `settings.nu.backup-<stamp>` | `nustro bootstrap scaffold init --force settings.nu` | the one replaced |
 | `autoload/*.nu` | you | drop-ins Nushell loads last. `README.md` and `example.nu.off` are the scaffold's |
-| `completions/` | you, or `nustro completion fetch <tool>` | completion modules; first on `NU_LIB_DIRS`. `README.md` and `hello.nu.off` are the scaffold's |
+| `completions/` | you, or `nustro completion fetch <tool>` / `generate <tool>` | completion modules; first on `NU_LIB_DIRS`. `README.md` and `hello.nu.off` are the scaffold's |
 | `modules/` | you | modules of your own, `use`d from `settings.nu`. `README.md` is the scaffold's |
 | `themes/` | you | a copy of any template in the distro's `themes/`, or `palettes/<slug>.nuon` of your own. `README.md` and `palettes/example.nuon.off` are the scaffold's |
 | `plugins/` | you | plugin binaries; first on `NU_PLUGIN_DIRS`. `README.md` is the scaffold's |

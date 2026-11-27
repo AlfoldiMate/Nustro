@@ -19,7 +19,7 @@ Every day:
 | Command | Does |
 |---|---|
 | `nustro` / `status` | one record: `version` (from `nustro.nuon`), `head`, `upstream`, `checked`, `nushell`, `layout`, `distro`, `yours`, `modules`, `lazy`, `theme`, and `attention` — rows of `{what, fix}`, each a thing that is off with the command that settles it. State files, PATH and one `nu -n` for the scaffold; no network, no git, no `claude` |
-| `doctor` | health check: both roots, layout state, files, search paths, parse, tools, plugins, Claude Code (the marketplace, each plugin beside its module), completion caches, modules |
+| `doctor` | health check: both roots, layout state, files, search paths, parse, keys (the menus Tab, Ctrl+R and F1 open and a binding on Tab are in this shell's lists — an assignment to `$env.config.keybindings` or `menus` replaces the whole list since Nushell 0.117; `status` lists the same under `attention`), tools, plugins, Claude Code (the marketplace, each plugin beside its module), completion caches, modules |
 | `repair [--hard \| --reset] [--dry-run]` | put the wiring back the way an install leaves it — [Repair](#repair) |
 | `upgrade` | fetch; check the upstream out into a throwaway worktree under `<your>/.state/nustro/`, refuse it when its `nustro.nuon` needs a newer Nushell or its `distro.nu` fails `nu-check` with the running `nu` (the parse error is printed, the checkout untouched); then `git pull --ff-only`, the commits that came in, `bootstrap scaffold init` for any scaffold file the new version ships and your directory lacks (a README, an example — never a file you have), `bootstrap tools setup`, and `harness update` when `claude` is on PATH and the checkout is the registered marketplace. After a `rollback`, returns to the branch first |
 | `upgrade status` | the last check's result, with the pins `last_good`, `previous` and `branch`; touches no network |
@@ -36,11 +36,12 @@ Every day:
 | `completion status` | what the engine has cached, and where |
 | `completion clear` | forget the session's memoised answers: the next Tab asks the tool again |
 | `completion fetch <tool>` | vendor one from nu_scripts **into your directory**, never the distro |
+| `completion generate <tool> [--source …]` | generate one from what this machine knows about the tool — its carapace spec, fish or zsh completions, man page, `--help`, the first that knows any flag, or the one named — with Nushell's `generate completions` (0.117), into your directory like `fetch`. The result is `extern`s, so Nushell answers the flags itself (`rg --aft`: 0.8 ms, no process; 2026-11-27) and the status line shows the signature. A tool with a shipped spec is refused: the spec knows more |
 | `harness status \| register \| update` | the checkout as a Claude Code plugin marketplace: is it registered, and each plugin beside its module with the version installed and the version the checkout ships (`available`); `register` runs `claude plugin marketplace add <checkout>`, idempotent, re-pointing when another checkout held the name; `update` refreshes the marketplace and runs `claude plugin update <plugin>@nustro` for every plugin installed from it — 0.7 s each — quiet unless `--verbose` when there is no `claude` or the marketplace is another checkout's ([Agent harnesses](../../concepts/harness.md)) |
 | `startup-time [n]` | time N cold interactive starts |
 | `loaded-files` | what was parsed this session — find a slow import |
 
-The four `completion` commands are the ones a person types; the engine is
+The five `completion` commands are the ones a person types; the engine is
 [nu-complete](nu-complete.md), and its `nu-complete …` commands are what a
 spec in `completions/` calls.
 

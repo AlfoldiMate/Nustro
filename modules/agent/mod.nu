@@ -566,7 +566,7 @@ export def sweep [
   }
   # A claim left behind by a shell that closed mid-checkpoint is taken back after 15 minutes.
   for f in (glob ($dir | path join '*.checkpointing' | str replace -a '\' '/')) {
-    if ((date now) - (ls $f | get 0.modified)) > 15min { mv $f ($f | str replace --regex '\.checkpointing$' '') }
+    if (ls $f | get 0.modified) older-than 15min { mv $f ($f | str replace --regex '\.checkpointing$' '') }
   }
   let debug = (setting AGENT_DEBUG false)
   for f in (glob ($dir | path join '*.nuon' | str replace -a '\' '/')) {

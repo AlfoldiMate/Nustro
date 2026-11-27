@@ -212,10 +212,12 @@ def ensure-db []: nothing -> bool {
   if $payload == null { return false }
   if not (nu-complete stale $db $payload) { return true }
   let lock = $"($db).building"
-  let busy = (($lock | path exists) and ((date now) - (ls -D $lock | get 0.modified)) < 3min)
+  let busy = (($lock | path exists) and (ls -D $lock | get 0.modified) newer-than 3min)
   if not $busy {
     touch $lock
-    job spawn { try { nu-complete brew build-db }; rm -f $lock } | ignore
+    # --auto-kill: `exit` does not stop to warn about this job. A build cut
+    # short leaves the lock, which is why the lock expires after 3 minutes.
+    job spawn --auto-kill { try { nu-complete brew build-db }; rm -f $lock } | ignore
   }
   false
 }
@@ -313,10 +315,10 @@ export def "nu-complete brew provides" [cmd: string]: nothing -> list<string> {
   let f = (executables-file)
   if not ($f | path exists) {
     let lock = (nu-complete cache-dir | path join brew-executables.fetching)
-    let busy = (($lock | path exists) and ((date now) - (ls -D $lock | get 0.modified)) < 1hr)
+    let busy = (($lock | path exists) and (ls -D $lock | get 0.modified) newer-than 1hr)
     if (not $busy) and (which brew | is-not-empty) {
       touch $lock
-      job spawn { ^brew which-formula $cmd | complete | ignore } | ignore
+      job spawn --auto-kill { ^brew which-formula $cmd | complete | ignore } | ignore
     }
     return []
   }

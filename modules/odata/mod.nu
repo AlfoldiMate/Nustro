@@ -157,7 +157,7 @@ def schema-file [svc: record]: nothing -> path { cache-dir | path join $"($svc.n
 def schema-for [svc: record, --refresh]: nothing -> record {
   let f = (schema-file $svc)
   let ttl = (setting ODATA_METADATA_TTL 7day)
-  if not $refresh and ($f | path exists) and (((date now) - (ls -D $f | get 0.modified)) < $ttl) {
+  if not $refresh and ($f | path exists) and ((ls -D $f | get 0.modified) newer-than $ttl) {
     return (memo $"schema:($svc.name)" 60sec { open $f })
   }
   debug $"fetching ($svc.url)$metadata"

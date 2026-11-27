@@ -27,8 +27,10 @@ use brew.nu *     # subcommands, flags, packages with descriptions, installed, t
 use git.nu *      # subcommands, branches by recency, remotes, changed files, stashes
 use cargo.nu *    # subcommands, flags from --help, packages/targets/features of the workspace, crate names
 use uv.nu *       # subcommands and flags from `uv -h`, Python versions, tools, the project's scripts, extras, groups, dependencies
-# A completion you fetch is YOURS: `nustro completion fetch docker` saves it
-# in your completions/, which comes first on NU_LIB_DIRS, and you wire it in
+# A completion you fetch or generate is YOURS: `nustro completion fetch
+# docker` (from nu_scripts) and `nustro completion generate rg` (from the
+# tool's carapace spec, fish/zsh completions, man page or --help) save it in
+# your completions/, which comes first on NU_LIB_DIRS, and you wire it in
 # from your own settings.nu with `use docker-completions.nu *`.
 
 # ── External argument completer ───────────────────────────────────────────────

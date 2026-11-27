@@ -8,5 +8,5 @@
   # commands are `nustro …` and `terminal …` — `nu-config`, `theme`, `font`,
   # `ghostty` and `wezterm` are no longer command words.
   version: "0.2.0"
-  requires_nu: "0.116"
+  requires_nu: "0.117"
 }

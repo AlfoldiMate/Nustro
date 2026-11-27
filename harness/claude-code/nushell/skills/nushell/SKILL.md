@@ -9,9 +9,11 @@ Nushell is a **structured-data shell with a statically-parsed, typed language**.
 It is not POSIX. Almost every mistake made by someone fluent in bash comes from
 assuming otherwise.
 
-Verified against **Nushell 0.115.1**. Nushell makes breaking changes at minor
-versions — see `references/gotchas.md` § *Version drift* before trusting any
-snippet found online.
+Verified against **Nushell 0.115.1**; what 0.116 and 0.117 changed since is in
+the references where it applies, and the 0.117 breaks are listed in
+`references/gotchas.md` § *Version drift* (checked on 0.117.0, 2026-11-27).
+Nushell makes breaking changes at minor versions — read that section before
+trusting any snippet found online.
 
 ## Operating rules
 

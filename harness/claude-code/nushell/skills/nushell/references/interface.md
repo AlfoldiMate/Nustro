@@ -136,7 +136,19 @@ Layouts: `columnar` (grid), `list` (vertical, supports
 `description_position: before|after`), `ide` (floating box beside the cursor
 with a description pane), `description` (help-style).
 
-Built-in menus: `completion_menu`, `history_menu`, `help_menu`.
+Built-in menus: `completion_menu`, `ide_completion_menu`, `history_menu`,
+`help_menu`.
+
+**0.117: both lists hold the defaults, and assigning replaces them.**
+`$env.config.menus` starts with those four and `$env.config.keybindings` with
+the eight keys that open and page them (Tab, Shift+Tab, Ctrl+Space, Ctrl+R,
+F1, Ctrl+X, Ctrl+Z, Ctrl+Q); `= [...]` on either drops them — Tab then
+completes nothing — where it used to merge into the defaults by name. Append
+with `++=`. Of two menus with one name, or two keybindings on one key in one
+mode, the last wins (a keybinding's `name` is only a label); `event: null`
+unbinds a key Reedline binds itself. `(config default).keybindings` and
+`.menus` are the starting lists; in Nustro, `nustro doctor` reports when the
+menus or the Tab key have gone.
 
 ## Reedline: keybindings
 
@@ -268,8 +280,11 @@ wrong:
 Binding Space is usually a mistake too: the prefix is then empty and the
 completer returns its entire candidate set.
 
-Invalid keycodes are **silently ignored** — no error at startup — so a typo in
-`keycode` just means the key does nothing. Verify what actually registered:
+Until 0.117 an invalid keycode was **silently ignored** — no error at startup,
+the key just did nothing. Since 0.117 an entry Nushell cannot read (`modifier`,
+`keycode`, `mode`; a menu's `layout`, `input_mode`, `output_mode`) is an error
+at the assignment, the list keeps its old value and the lines after it in that
+file do not run. Verify what actually registered:
 
 ```nu
 $env.config.keybindings | where name =~ auto_menu | length

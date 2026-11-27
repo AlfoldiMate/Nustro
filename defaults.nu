@@ -54,6 +54,21 @@ $env.config.cursor_shape.vi_normal = "block"
 # is muscle memory and yours, not a distro's.
 $env.config.abbreviations = {}
 
+# The status line: one line under the one you are typing (Nushell 0.117),
+# erased when the line runs. It shows the first parse or type error before
+# you press Enter; with none, the signature of the command at the cursor with
+# the parameter being typed emphasised, the type the pipeline outputs, and —
+# for a line built only from const commands, `"a,b" | split row ","` — its
+# value. Nushell's defaults, every part on. A command of a lazy module not
+# loaded yet gets no line and no error (pty, 2026-11-27). `enable` false
+# turns the whole line off; the other four switch one part each. Its colours
+# are the theme's: `status_line` and `status_line_error` in themes/nushell.nu.
+$env.config.status_line.enable = true
+$env.config.status_line.errors = true
+$env.config.status_line.signature = true
+$env.config.status_line.type = true
+$env.config.status_line.preview = true
+
 # ── Banner ────────────────────────────────────────────────────────────────────
 # true | "short" | false
 $env.config.show_banner = false

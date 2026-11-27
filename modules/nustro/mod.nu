@@ -64,6 +64,7 @@ export def status []: nothing -> record {
     (if $detached { { what: $"rolled back, off ($up.branch)", fix: "nustro upgrade" } })
     (if (not $detached) and $up.error == null and $up.behind > 0 and $up.head == (upgrade head) { { what: $"($up.behind) commit\(s\) behind ($up.upstream)", fix: "nustro upgrade" } })
     (if ($settings | path exists) and not (do -i { nu-check $settings } | default false) { { what: "settings.nu does not parse — a new shell starts without the distro", fix: "nustro edit" } })
+    (do { let k = (keys-lost); if ($k | is-not-empty) { { what: $"gone from this shell: ($k | str join ', ') — something assigns `$env.config.keybindings` or `menus`, which replaces the whole list", fix: "append with `++=` instead (nustro edit)" } } })
     (do { let n = (try { scaffold status | where state == "missing" | length } catch { 0 }); if $n > 0 { { what: $"($n) scaffold file\(s\) missing", fix: "nustro repair" } } })
     (do { let t = (tools status | where state !~ '^(ok|not installed)$' | get tool); if ($t | is-not-empty) { { what: $"init file out of step: ($t | str join ', ')", fix: "nustro repair" } } })
     (do { let t = (deps status | where not installed | get tool); if ($t | is-not-empty) { { what: $"not installed: ($t | str join ', ')", fix: "nustro deps install" } } })
@@ -87,18 +88,34 @@ export def status []: nothing -> record {
   }
 }
 
+# What of the Tab machinery is missing from THIS shell's lists: the menus Tab,
+# Ctrl+R and F1 open, and a key bound to Tab at all. Since Nushell 0.117
+# `$env.config.keybindings = [...]` and `$env.config.menus = [...]` replace
+# the whole list — Nushell's own entries and the distro's with them — where
+# they used to merge into the defaults by name, so one assignment in a
+# settings.nu or an autoload file written for 0.116 leaves Tab doing nothing,
+# with no error. Reads the live config: 13 µs (`timeit`, 2026-11-27).
+def keys-lost []: nothing -> list<string> {
+  let menus = ($env.config.menus | get name)
+  let want = ((if ($env.NU_SMART_TAB? | default false) { [smart_menu] } else { [] }) ++ [completion_menu history_menu help_menu])
+  let tab = ($env.config.keybindings | where keycode? == tab | is-not-empty)
+  ($want | where $it not-in $menus | each {|m| $"the ($m)" }) ++ (if $tab { [] } else { ["the Tab key"] })
+}
+
 # Health check for the whole setup.
 export def doctor []: nothing -> nothing {
   let ok = $"(ansi green)ok(ansi reset)"
   let bad = $"(ansi red)!!(ansi reset)"
   let inst = (layout)
 
-  # The oldest Nushell the distro runs on is nustro.nuon's: every completer
-  # takes the inputs 0.116 binds by name (`place.command`), and on 0.115 a
-  # spec's Tab silently falls back to files. CI pins the same version.
+  # The oldest Nushell the distro runs on is nustro.nuon's, and CI pins the
+  # same version. 0.117 since 2026-11-27: `job spawn --auto-kill`,
+  # `older-than`, `record where` and `path relative-to --walk-up` are in the
+  # files a start parses, so on an older nu the config does not load at all;
+  # install.nu and `nustro upgrade` check the version before that can happen.
   let v = (version)
   let req = ((manifest).requires_nu? | default "0.0")
-  let need = (if (nu-older-than $req) { $"  (ansi red)the distro needs ($req) or later — Tab for brew, git and cargo offers only files here(ansi reset)" } else { "" })
+  let need = (if (nu-older-than $req) { $"  (ansi red)the distro needs ($req) or later(ansi reset)" } else { "" })
   print $"(ansi cyan_bold)Nushell(ansi reset) ($v.version)  ($nu.current-exe)($need)"
   let up = (upgrade status)
   let behind = (if $up.error == null and $up.behind > 0 { $"  (ansi yellow)($up.behind) behind ($up.upstream) — nustro upgrade(ansi reset)" } else { "" })
@@ -146,6 +163,16 @@ export def doctor []: nothing -> nothing {
   print $"  (if $parsed { $ok } else { $bad }) distro.nu and everything it sources"
   # what `upgrade rollback` returns to
   if $parsed { upgrade good }
+  print ""
+
+  print $"(ansi cyan_bold)Keys(ansi reset)"
+  let lost = (keys-lost)
+  if ($lost | is-empty) {
+    print $"  ($ok) the menus and the Tab binding are in place"
+  } else {
+    print $"  ($bad) gone from this shell: ($lost | str join ', ')"
+    print $"          (ansi yellow)`$env.config.keybindings = [...]` or `$env.config.menus = [...]` replaces the whole list since Nushell 0.117 — append with `++=` in your settings.nu or autoload file(ansi reset)"
+  }
   print ""
 
   print $"(ansi cyan_bold)Tools(ansi reset)"

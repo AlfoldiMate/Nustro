@@ -17,6 +17,30 @@ $env.config.edit_mode = "emacs"'
   assert equal ($ran.stdout | lines) ["false" emacs "0"]
 }
 
+# Since Nushell 0.117 an assignment to either list replaces all of it. In
+# settings.nu that is before conf/ appends the distro's entries, so what goes
+# is Nushell's own: the history and help menus and the keys that open them.
+def "test a settings.nu that assigns the keybindings or menus list is named by status" [] {
+  let dir = user-dir --settings '$env.config.keybindings = [{ name: clear, modifier: control, keycode: char_l, mode: emacs, event: { send: clearscreen } }]
+$env.config.menus = []'
+  let ran = nu-l $dir 'nustro status | get attention | where what =~ "^gone from this shell" | to nuon'
+  assert equal $ran.exit_code 0 $ran.stderr
+  let found = $ran.stdout | from nuon
+  assert equal ($found | length) 1 $ran.stdout
+  assert ($found.0.what =~ 'history_menu') $found.0.what
+  assert ($found.0.what =~ 'help_menu') $found.0.what
+  assert ($found.0.what !~ 'smart_menu') "conf/completions.nu appends its own after settings.nu"
+  assert ($found.0.fix =~ '\+\+=') $found.0.fix
+}
+
+def "test appending to the keybindings list keeps the menus and status has nothing to say" [] {
+  let dir = user-dir --settings '$env.config.keybindings ++= [{ name: clear, modifier: control, keycode: char_l, mode: emacs, event: { send: clearscreen } }]'
+  let ran = nu-l $dir 'print ($env.config.menus | get name | uniq | sort | to nuon) (nustro status | get attention | where what =~ "^gone from this shell" | length)'
+  assert equal $ran.exit_code 0 $ran.stderr
+  assert equal ($ran.stdout | lines | first | from nuon) [completion_menu help_menu history_menu ide_completion_menu smart_menu]
+  assert equal ($ran.stdout | lines | last) "0"
+}
+
 def "test a knob never mentioned keeps its shipped value" [] {
   let dir = user-dir
   let ran = nu-l $dir 'print $env.NU_SMART_TAB $env.config.edit_mode'

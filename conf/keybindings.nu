@@ -4,25 +4,33 @@
 # history menu on Ctrl+R (atuin takes that key over when installed), help
 # menu on F1. One key is overridden, on macOS: Ctrl+W, at the end of the file.
 #
-# Both lists merge into Nushell's defaults BY NAME: an entry with the same
-# name as a default replaces it, anything else is added. To add or change a
-# binding, append to the list — never assign the whole thing:
+# Both lists hold Nushell's defaults as entries (Nushell 0.117): four menus
+# and the eight keys that open and page them — Tab, Shift+Tab, Ctrl+Space,
+# Ctrl+R, F1, Ctrl+X, Ctrl+Z, Ctrl+Q. ASSIGNING either list replaces all of
+# it, those included, and Tab then completes nothing; until 0.117 an
+# assignment merged into the defaults by name. So append, never assign:
 #   $env.config.keybindings ++= [{ name: ..., modifier: ..., keycode: ..., mode: [...], event: {...} }]
 #   $env.config.menus ++= [{ name: ..., ... }]
-# Remove a default binding by rebinding its key to `{ send: none }`.
+# The last entry wins: of two keybindings on the same key in the same mode
+# (a `name` is only a label), and of two menus with the same name. A key
+# Reedline binds itself (movement, editing — those are not in the list) is
+# unbound with an entry whose `event` is null. An entry Nushell cannot read
+# is an error at the assignment, and the rest of that file does not run.
+# `nustro doctor` says when the menus or the Tab key have gone missing.
 #
 # Abbreviations are a value, not behaviour: the `abbreviations` knob in
 # defaults.nu.
 #
 # Discovery:
-#   keybindings list          every modifier, keycode, event and edit
-#   keybindings default       the defaults, as records you can copy
-#   keybindings listen        press a key, see what Reedline calls it
-#   $env.config.menus         the default menus, as records you can copy
+#   keybindings list              every modifier, keycode, event and edit
+#   keybindings default           Reedline's own bindings, as records you can copy
+#   keybindings listen            press a key, see what Reedline calls it
+#   (config default).keybindings  the eight default entries; `.menus`, the four menus
+#   $env.config.menus             the menus in effect, the distro's included
 
 # ── Menus ─────────────────────────────────────────────────────────────────────
 # The default Tab menu is a 4-column grid, which is hard to scan for paths.
-# Same name as the default → replaces it: one candidate per line, full width,
+# Same name as the default, later in the list → it wins: one candidate per line, full width,
 # so `ls <Tab>` and directory completions read as a list. With SMART_TAB
 # (a knob in defaults.nu) Tab opens smart_menu from conf/completions.nu, which
 # copies this look; this one stays for `keybindings` that name it.

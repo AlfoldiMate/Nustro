@@ -9,7 +9,7 @@ you own is ever written inside the checkout. A pull that would break the
 shell does not land: `nustro upgrade` checks the update out into a
 throwaway worktree and `nu-check`s it — your `settings.nu` included — before
 it fast-forwards, and what parses but misbehaves `nustro upgrade
-rollback` takes back. Nushell **0.116**; macOS, Linux and Windows, by CI on
+rollback` takes back. Nushell **0.117**; macOS, Linux and Windows, by CI on
 every push.
 
 ```
@@ -39,7 +39,7 @@ irm https://raw.githubusercontent.com/AlfoldiMate/Nustro/main/bootstrap/install.
 
 Each has two jobs — make sure `nu` exists, clone this repo — and hands over to
 `install.nu`, written in the shell it installs. Read either first; they are
-short on purpose. Nushell **0.116 or later** is required and nothing older is
+short on purpose. Nushell **0.117 or later** is required and nothing older is
 supported: a `nu` that is older gets an offer to upgrade, not a broken
 install. Already have Nushell and a checkout?
 

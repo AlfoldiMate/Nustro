@@ -36,6 +36,11 @@ A `const` is shadowed by a `const` of the same name in `settings.nu`; an
 | `$env.config.cursor_shape.vi_insert` | `"line"` | the cursor is how you see which vi mode you are in |
 | `$env.config.cursor_shape.vi_normal` | `"block"` | |
 | `$env.config.abbreviations` | `{}` | Reedline abbreviations, `{ gs: "git status" }`, expanded in place as you type. None shipped: an abbreviation is muscle memory and yours |
+| `$env.config.status_line.enable` | `true` | the status line (Nushell 0.117): one line under the one being typed, erased when the line runs. `false` turns every part below off |
+| `$env.config.status_line.errors` | `true` | the first parse or type error in the line, before Enter. A command of a lazy module that has not loaded yet is not an error (pty, 2026-11-27) |
+| `$env.config.status_line.signature` | `true` | the signature of the command at the cursor, the parameter being typed emphasised |
+| `$env.config.status_line.type` | `true` | the type the pipeline at the cursor outputs, as far as the parser can tell |
+| `$env.config.status_line.preview` | `true` | the value of a line built only from const commands (`"a,b" \| split row ","` shows `= [a, b]`); a preview that takes over 25 ms is dropped. Colours are the theme's — `status_line`, `status_line_error` in `themes/nushell.nu` |
 
 ## Banner and history
 

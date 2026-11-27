@@ -24,7 +24,7 @@ and how to test a second clone without making it live, is
 [Test a change](docs/cookbook/test-a-change.md).
 
 CI (`.github/workflows/ci.yml`) runs on every push and pull request, on
-macOS, Linux and Windows, with Nushell pinned at 0.116.0: the real installer
+macOS, Linux and Windows, with Nushell pinned at 0.117.0: the real installer
 (`nu install.nu --defaults --skip-plugins --skip-terminal --skip-deps`), the layout is
 `split`, `nu-check distro.nu`, `module lint`, `doctor`, the suite, no
 override left behind by a default install, the scaffold's three examples
@@ -86,7 +86,7 @@ Comments explain why, not what.
 ## Nushell
 
 Nushell makes breaking changes at minor versions; the distro is verified
-against 0.116 and the pin is raised deliberately. `help <cmd>` and `config
+against 0.117 and the pin is raised deliberately. `help <cmd>` and `config
 nu --doc` on the installed binary beat memory and web snippets.
 
 ## Tests

@@ -7,7 +7,7 @@ terminal, the edit mode and the theme are what `nustro status`, `nustro
 doctor`, `nustro knobs` and `terminal theme status` print on the machine at
 hand (`terminal` is a lazy module: in `nu -l -c` say `use terminal *` first).
 
-Nushell is **0.116** (the bootstrap installs it: Homebrew on macOS, winget
+Nushell is **0.117** (the bootstrap installs it: Homebrew on macOS, winget
 on Windows, a release on Linux). The terminal is Ghostty or WezTerm —
 `terminal target` says which — with one theme rendered for everything by
 `terminal theme use` (`docs/concepts/theming.md`); the prompt is Starship.

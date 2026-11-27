@@ -49,9 +49,11 @@ rows were `bootstrap/`, `CLAUDE.md`, `completions/` — the directory; after,
   copied it; `git log -- completions/git.nu` in the checkout shows what you
   are missing, and `diff` against the shipped file is how to take it. To go
   back, delete your copy.
-- **A completion you fetched** (`nustro completion fetch docker`) lands in
-  the same directory with `-completions` in its name, wired from your
-  `settings.nu` rather than shadowing anything.
+- **A completion you fetched or generated** (`nustro completion fetch
+  docker`, `nustro completion generate rg`) lands in the same directory with
+  `-completions` in its name, wired from your `settings.nu` rather than
+  shadowing anything. `generate` refuses a tool that has a shipped spec, so
+  the way to change `git` is still the copy above.
 - **Spec and sources are one file**, so a fix to a source (how branches are
   listed) is the same copy-and-edit. The spec format, and what a module owes
   every slot, is [Completion specs](../reference/completion-spec.md).

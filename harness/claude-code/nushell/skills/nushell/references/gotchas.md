@@ -153,6 +153,29 @@ frequently stale. Known changes worth recognising:
 | `--numbered` flags removed → `enumerate` | 0.80s |
 | `size` → `str stats` | 0.90s |
 | `std/iters` documented but module is `std/iter` | as of 0.114.1 |
+| `$env.config.keybindings = [...]` / `menus = [...]` **replace** the list, Nushell's default menus and their keys included (Tab stops completing) — append with `++=`; before, an assignment merged into the defaults by name. The last entry on a key+mode wins, `event: null` unbinds, an invalid entry is an error at the assignment | 0.117 |
+| `get`/`select`/`reject -i` removed → `-o` (`--optional`); `get --sensitive` removed (cell paths are case-sensitive, `name!` is not) | 0.117 |
+| `filter` removed → `where` (takes the same closure) | 0.117 |
+| `not $a == $b` is `not ($a == $b)`; it was `(not $a) == $b` | 0.117 |
+| `-$x` and `-(expr)` negate (also as an argument to a built-in); they were the strings `"-$x"`, `"-5"`. External arguments unchanged | 0.117 |
+| `type` is a keyword (`type Point = record<x: float, y: float>`): no command, alias or extern of that name; `^type` for the external | 0.117 |
+| `alias q = ls \| length` is a parse error (it passed `\|` to `ls`) → `def` | 0.117 |
+| a record literal naming a field twice, a `while`/`loop` in a pipeline, a 64-bit-overflowing integer literal, an invalid date literal: errors | 0.117 |
+| `update cells --columns [a b] { … }` deprecated → `update cells { … } a b` | 0.117 |
+| `load-env`, `with-env` and `FOO=bar cmd` run `ENV_CONVERSIONS` on what they set: a string `PATH` arrives as a list (`--no-convert` for the old way) | 0.117 |
+| `open .env` (also `.env.local`, `prod.env`) returns a record (`from dotenv`); `open --raw` for the text | 0.117 |
+| `ps` columns: `pid ppid name user status cpu cpu_time mem` on every platform, null where unknown (`compact cpu` before sorting); `virtual` only with `-l`, `process_threads` → `threads` | 0.117 |
+| `group-by --to-table` keeps the key's type (it was the display string) | 0.117 |
+| `^cmd \| print` fails when `cmd` does; a `try` with no `catch` ignores an external's failure and stays lazy | 0.117 |
+| a module directory with a dot keeps its name: `use a.b` is module `a.b` | 0.117 |
+
+New in 0.117 and worth reaching for: `record where|each|walk|apply` (a record
+stays a record, no `transpose` round trip), `older-than` / `newer-than`
+(`ls | where modified older-than 2wk`), `path relative-to --walk-up`, `job
+spawn --auto-kill` (no "background jobs running" stop at `exit`), `first` and
+`last` in a `const`, `config default`, `generate completions <tool>`,
+`@structured [args] { decode }` on an `extern`, `extern --strict`, and the
+status line under the prompt (`$env.config.status_line.*`).
 
 **When unsure, ask the binary:**
 

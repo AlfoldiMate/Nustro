@@ -78,7 +78,7 @@ def "test apply places dflt as relative symlinks and the root .claude" [] {
   let main = $root | path join main
   assert equal ($main | path join .env | path type) symlink
   assert equal (^readlink ($main | path join .env) | str trim) "../.profiles/dflt/.env" "relative, so the container can move"
-  assert equal (open ($main | path join .env)) "secret=1\n"
+  assert equal (open --raw ($main | path join .env)) "secret=1\n"
   assert equal ($main | path join .claude | path type) symlink
   assert equal (open --raw ($main | path join .claude CLAUDE.md)) "# claude\n"
   let st = open ($root | path join .profiles .state main.nuon)
@@ -160,7 +160,7 @@ def "test add with a profile: later wins, copy, none and override false" [] {
   let feat = $root | path join feat
   assert equal (git-in $feat branch --show-current) feat
   assert equal ($feat | path join .env | path type) file "copy, not symlink"
-  assert equal (open ($feat | path join .env)) "secret=ci\n" "ci wins over dflt"
+  assert equal (open --raw ($feat | path join .env)) "secret=ci\n" "ci wins over dflt"
   assert equal ($feat | path join ci.yaml | path exists) false "type none excludes"
   assert equal ($feat | path join local.toml | path type) symlink "nothing was in the way, so it is placed"
   assert equal ($feat | path join profile.nuon | path exists) false "machinery never propagates"
@@ -377,11 +377,11 @@ def "test init transforms a repository: history to .bare, ignored files to dflt"
   assert equal (open ($main | path join src main.rs)) "fn main() {}\n"
   assert equal ($repo | path join README.md | path exists) false "the original is a duplicate of the checkout"
   assert equal ($repo | path join src | path exists) false "and its emptied directory goes"
-  assert equal (open ($repo | path join .profiles dflt .env)) "secret=1\n"
+  assert equal (open --raw ($repo | path join .profiles dflt .env)) "secret=1\n"
   assert equal ($repo | path join .env | path exists) false
   assert ($text =~ "junk landed in .profiles/dflt: node_modules") $text
   worktree apply --to main
-  assert equal (open ($main | path join .env)) "secret=1\n"
+  assert equal (open --raw ($main | path join .env)) "secret=1\n"
 }
 
 def "test init refuses a dirty tree and a detached HEAD" [] {

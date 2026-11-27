@@ -231,6 +231,13 @@ def "test a comparison is followed by round bounds, equality by the values" [] {
   let dates = smart "ls | where modified > "
   assert equal ($dates | first | get value) "((date now) - 1hr)"
   assert equal ($dates | first | get description) "the last hour"
+  # A datetime column offers the two age operators next to the comparisons,
+  # and after one the bound is the age, not the moment.
+  let ops = smart "ls | where modified " | get value
+  assert ([newer-than older-than "<" ">"] | all {|o| $o in $ops }) ($ops | to nuon)
+  assert ("older-than" not-in (smart "ls | where size " | get value)) "a filesize has no age"
+  assert equal (smart "ls | where modified older-than " | select value description | first) { value: "1hr", description: "more than an hour ago" }
+  assert equal (smart "ls | where modified newer-than 1" | get value) ["1hr" "1day" "1wk"]
   assert equal (smart "ls | where type == " | get value | sort) [dir file]
 }
 

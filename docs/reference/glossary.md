@@ -65,7 +65,7 @@ doctor` last saw parse; `previous`, the HEAD the last `upgrade` moved off;
 `branch`, the branch a rollback detached from. `nustro upgrade rollback`
 checks out `last_good`, else `previous`, else the commit you name, and
 `upgrade` returns to the branch ([Updating](../getting-started/updating.md)).
-The other pin is the Nushell version: 0.116, raised deliberately.
+The other pin is the Nushell version: 0.117, raised deliberately.
 
 **place** — one of the three inputs Nushell 0.116 hands every completer
 (`token`, `place`, `buffer`): the slot at the cursor — its kind, shape,

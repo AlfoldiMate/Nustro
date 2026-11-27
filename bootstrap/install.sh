@@ -30,7 +30,7 @@ NU_VERSION="${NUSHELL_VERSION:-}"
 BIN_DIR="${NUSHELL_BIN_DIR:-$HOME/.local/bin}"
 # The oldest Nushell the distro runs on — nustro.nuon's `requires_nu`, which
 # cannot be read before the clone. Raised together with it and the CI pin.
-MIN_NU="0.116"
+MIN_NU="0.117"
 YES=0
 RUN_INSTALLER=1
 # Handed on to install.nu as they are.
@@ -108,7 +108,7 @@ latest_nu() {
   echo "${v:-${MIN_NU}.0}"
 }
 
-# new_enough "0.116.0" -> 0 when it is MIN_NU or later. Major and minor only,
+# new_enough "0.117.0" -> 0 when it is MIN_NU or later. Major and minor only,
 # compared as numbers: 0.99 is older than 0.116, which a string compare denies.
 new_enough() {
   have_major=${1%%.*}; rest=${1#*.}; have_minor=${rest%%.*}

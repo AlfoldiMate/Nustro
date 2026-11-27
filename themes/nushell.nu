@@ -38,6 +38,12 @@ $env.config.color_config = {
   separator: $c.border
   empty: $c.info                       # the `empty list` / `empty record` note
   hints: $c.hint                       # the history hint ahead of the cursor
+  # The status line under the line being typed (Nushell 0.117). Left out,
+  # Nushell draws it in `hints` and its errors in the terminal's red; named,
+  # they stay the theme's when `hints` is restyled, and the error is the
+  # readable red on a light background too.
+  status_line: $c.hint
+  status_line_error: $c.text_red
   search_result: { bg: $c.warn fg: $c.on_accent }
   selection: { attr: r }               # reverse video: the terminal's own inverse
   selection_cursor: { attr: n }

@@ -31,16 +31,14 @@ $env.config.hooks.command_not_found = {|cmd|
 }
 
 # ── direnv: load .envrc on directory change ───────────────────────────────────
-# From the Nushell cookbook. direnv hands PATH back as a string; the std
-# conversion turns it into the list Nushell expects.
+# From the Nushell cookbook. direnv hands PATH back as a string, and
+# `load-env` runs $env.ENV_CONVERSIONS on what it sets (Nushell 0.117), so
+# the string arrives as the list Nushell expects with no step of ours. It
+# was `update cells --columns [PATH] { … }` before, a flag 0.117 deprecates —
+# a parse-time warning at every start, direnv installed or not.
 if (which direnv | is-not-empty) {
-  use std/config env-conversions
   $env.config.hooks.env_change.PWD = ($env.config.hooks.env_change.PWD? | default [])
   $env.config.hooks.env_change.PWD ++= [{||
-    direnv export json
-    | from json
-    | default {}
-    | update cells --columns [PATH] { do (env-conversions).path.from_string $in }
-    | load-env
+    direnv export json | from json | default {} | load-env
   }]
 }

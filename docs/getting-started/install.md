@@ -24,13 +24,13 @@ scratch config directory holding a broken `env.nu`: with `nu` present, with no
 0.116.0 release build — and with no terminal to open (an ssh command, a
 provisioning script), where `--yes` is what the hand-over then takes.
 
-Nushell **0.116 or later** is required, and nothing older is supported. A
+Nushell **0.117 or later** is required, and nothing older is supported. A
 `nu` that is older is not installed over: the bootstrap offers to upgrade it
 with the manager that installed it (Homebrew, winget) or to put the official
 release build in `~/.local/bin`, and `install.nu` refuses to start on one,
 naming the version it found and where.
 
-Already have Nushell 0.116 and a checkout? Skip them:
+Already have Nushell 0.117 and a checkout? Skip them:
 
 ```nu
 git clone https://github.com/AlfoldiMate/Nustro ~/.local/share/nustro

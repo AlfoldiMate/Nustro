@@ -107,7 +107,12 @@ FOO=bar cmd                   # single command
 ```
 
 `$env` is **case-insensitive** on every OS (`$env.PATH` == `$env.Path`). Use
-`$env | get --sensitive` if you need the real casing.
+`$env | columns` if you need the real casing (`get --sensitive` was removed in
+0.117).
+
+Since 0.117 `load-env`, `with-env` and `FOO=bar cmd` run `ENV_CONVERSIONS` on
+what they set, so a string `PATH` arrives as a list; `--no-convert` sets the
+value as given. `open .env | load-env` loads a dotenv file (`from dotenv`).
 
 Changes are **scoped to the block**. A custom command must be `def --env` to
 affect its caller. Same for `cd`, which is just `$env.PWD`.
@@ -208,7 +213,9 @@ Two recurring hazards when composing integrations:
   autoload will strip it on every launch. Use `uniq` alone.
 - **`PATH` as a string.** Anything that round-trips the environment through an
   external (direnv) returns `PATH` as a string, breaking Nushell's list form.
-  Re-convert with `do (env-conversions).path.from_string $env.PATH`
+  `load-env` converts it since 0.117 (`direnv export json | from json |
+  default {} | load-env` is the whole hook); an `$env.PATH = "…"` assignment
+  still needs `do (env-conversions).path.from_string $env.PATH`
   (`use std/config *`).
 
 Well-behaved integrations *append* to `hooks`, `keybindings` and

@@ -13,7 +13,7 @@ jump to a section if it is not.
 Every number in these pages was measured (`timeit`, `nustro
 startup-time`, `hyperfine`) on the day stated next to it, on an M-series Mac
 unless it says otherwise; nothing is estimated, on the Nushell release it names. The distro requires
-Nushell **0.116**.
+Nushell **0.117**.
 `assets/` holds the one image the top-level README shows: `demo.gif`, a
 hundred seconds of the shipped defaults in a real Ghostty window, recorded
 2026-09-19.

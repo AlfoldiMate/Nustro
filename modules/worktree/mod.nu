@@ -107,14 +107,10 @@ def slug [s: string]: nothing -> string {
 }
 
 # Relative path from inside `from_dir` to `to` — what a portable symlink stores.
+# `--walk-up` (Nushell 0.117) is what lets `relative-to` answer with `..` for
+# a target that is not under `from_dir`; it replaced a loop over `path split`.
 def rel-path [from_dir: string, to: string]: nothing -> string {
-    let f = $from_dir | path expand -n | path split
-    let t = $to | path expand -n | path split
-    let max = [($f | length) ($t | length)] | math min
-    mut i = 0
-    while $i < $max and ($f | get $i) == ($t | get $i) { $i = $i + 1 }
-    let ups = if (($f | length) - $i) == 0 { [] } else { 1..(($f | length) - $i) | each {|| ".."} }
-    $ups | append ($t | skip $i) | path join
+    $to | path expand -n | path relative-to --walk-up ($from_dir | path expand -n)
 }
 
 # --- context -----------------------------------------------------------------

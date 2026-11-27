@@ -31,7 +31,7 @@ $ErrorActionPreference = 'Stop'
 
 # The oldest Nushell the distro runs on — nustro.nuon's `requires_nu`, which
 # cannot be read before the clone. Raised together with it and the CI pin.
-$MinNu = [version]'0.116'
+$MinNu = [version]'0.117'
 
 if (-not $Repo)   { $Repo   = 'https://github.com/AlfoldiMate/Nustro.git' }
 if (-not $Dir)    { $Dir    = Join-Path $env:LOCALAPPDATA 'nustro' }

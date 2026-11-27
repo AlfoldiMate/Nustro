@@ -195,6 +195,11 @@ ssh swift-bundler tar tcpdump television tldr toipe ttyper typst uv virsh
 vscode windows winget xgettext yarn zef zellij zig zmx zoxide.
 `auto-generate/completions/` holds ~700 more, fish-converted, static.
 `nustro completion fetch <tool>` vendors one into `completions/`.
+`generate completions <tool> [--source carapace|fish|zsh|man|help|all]`
+(built in since Nushell 0.117; `nustro completion generate <tool>` saves it)
+prints `extern`s for the whole tree from the same sources this page walks —
+a fast first read of a tool's flags, not a spec: no descriptions of values,
+nothing from the tool's data.
 
 ## Installed here (V, 2026-09-11)
 

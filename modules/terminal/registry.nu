@@ -371,8 +371,7 @@ export def "terminal preview" [family: string, size: number, argv: list<string>]
 # size must not take a size written earlier back out.
 export def "terminal font-keys" [family: any, size: any]: nothing -> record {
   let t = (terminal require)
-  { ($t.font_key): $family, ($t.size_key): $size }
-  | transpose key value | where value != null | transpose --header-row --as-record
+  { ($t.font_key): $family, ($t.size_key): $size } | record where value != null
 }
 
 # Write a resolved theme (`terminal theme resolve`) into the target's configuration,

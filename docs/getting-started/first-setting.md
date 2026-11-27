@@ -57,9 +57,10 @@ $env.GITHUB_TOKEN = (open ~/.config/gh.token | str trim)
 $env.config.keybindings ++= [{ name: clear, modifier: control, keycode: char_l, mode: [emacs vi_insert], event: { send: clearscreen } }]
 ```
 
-Keybindings and menus are appended with `++=`, never assigned whole: the
-distro's lists merge into Nushell's defaults by name, and assigning would drop
-them ([Write an autoload drop-in](../cookbook/autoload.md)).
+Keybindings and menus are appended with `++=`, never assigned whole: since
+Nushell 0.117 an assignment replaces the entire list — the distro's entries and
+Nushell's own, the Tab menu among them — and `nustro doctor` says so when it
+has happened ([Write an autoload drop-in](../cookbook/autoload.md)).
 
 A module's knobs — `AGENT_MODEL`, `ODATA_SERVICE` — go in `settings.nu` too;
 they are not in `defaults.nu` because a module carries its own defaults, but

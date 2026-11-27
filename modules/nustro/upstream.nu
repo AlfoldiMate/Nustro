@@ -197,7 +197,7 @@ export def "upgrade stale" [
   every: duration   # how old a result may be before a start re-checks
 ]: nothing -> bool {
   let s = (upgrade status)
-  $s.checked == null or ((date now) - $s.checked) > $every
+  $s.checked == null or $s.checked older-than $every
 }
 
 # HEAD without spawning git: `.git/HEAD` names a ref, and the ref is a file

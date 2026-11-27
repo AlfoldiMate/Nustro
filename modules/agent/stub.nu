@@ -15,8 +15,9 @@ if $nu.is-interactive and (which claude | is-not-empty) {
   # starts. The filtering used to happen in-process, which meant parsing the
   # module in every shell; now the job only checks whether there is anything
   # at all to look at and hands the work to a detached child that loads the
-  # module itself.
-  job spawn {
+  # module itself. --auto-kill: an `exit` in the moment this job is still
+  # looking does not stop to warn about it; the next shell looks again.
+  job spawn --auto-kill {
     let d = ($nu.data-dir | path join .state agent sessions)
     if ($d | path exists) and ((glob ($d | path join '*.nuon' | str replace -a '\' '/')) | is-not-empty) and $nu.os-info.name != "windows" {
       let log = ($nu.data-dir | path join .state agent sweep-detach.log)

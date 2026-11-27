@@ -31,8 +31,8 @@ alias gs = git status --short
 $env.WORK_TOKEN = (open ~/.config/work.token | str trim)
 path add ($nu.home-dir | path join .local work bin)
 
-# A keybinding: appended, never assigned — the distro's list merges into
-# Nushell's defaults by name, and `= [...]` would drop them all.
+# A keybinding: appended, never assigned — `= [...]` replaces the whole list
+# (Nushell 0.117), the distro's entries and Nushell's own, Tab among them.
 $env.config.keybindings ++= [{
   name: clear_screen
   modifier: control
@@ -49,7 +49,11 @@ $env.config.hooks.env_change.PWD ++= [{|before, after|
 
 `keybindings list` shows every modifier, keycode and event; `keybindings
 listen` prints what Reedline calls the key you press; `keybindings default`
-and `$env.config.menus` are the defaults as records you can copy.
+is Reedline's own bindings and `(config default).keybindings` / `.menus` the
+entries Nushell starts the two lists with, as records you can copy. Of two
+entries on the same key in the same mode the last one wins, so a drop-in
+rebinds a key by appending; an entry with `event: null` unbinds one. If Tab
+stops completing after an edit here, `nustro doctor` names what went missing.
 
 ## Check it
 

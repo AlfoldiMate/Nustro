@@ -101,6 +101,26 @@ def "test the carapace file asks carapace once per slot and narrows it itself" [
   assert equal ($declined.stdout | lines) ["null" "null"] $declined.stderr
 }
 
+# direnv hands PATH back as one string. `load-env` converts it (Nushell
+# 0.117), which is all the hook relies on: no step of its own in between.
+def "test the direnv hook loads what direnv exports and PATH stays a list" [] {
+  if $nu.os-info.name == "windows" { skip-test "the fake direnv is a shell script" }
+  let bin = scratch | path join bin
+  mkdir $bin
+  let path = [$bin ($nu.current-exe | path dirname) /usr/bin /bin] | str join (char esep)
+  $"#!/bin/sh\necho '({ PATH: $path, FROM_DIRENV: "yes" } | to json -r)'\n" | save ($bin | path join direnv)
+  ^chmod +x ($bin | path join direnv)
+  let dir = user-dir
+  let ran = with-env { PATH: ($env.PATH | prepend $bin) } {
+    nu-l $dir 'let hook = ($env.config.hooks.env_change.PWD | where {|h| (view source $h) =~ "direnv export" } | first)
+do --env $hook
+print ($env.PATH | describe) ($env.PATH | first) $env.FROM_DIRENV'
+  }
+  assert equal $ran.exit_code 0 $ran.stderr
+  assert equal ($ran.stdout | lines) ["list<string>" $bin "yes"]
+  assert ($ran.stderr !~ '(?i)deprecated') $ran.stderr
+}
+
 def "test an unknown command is looked up without starting brew" [] {
   # The hook used to run `brew which-formula`: 275 ms before the prompt came
   # back after a typo. The fake brew logs every call; there must be none.

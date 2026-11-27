@@ -39,7 +39,10 @@ add the relevant subdirectory to the path. Files carry `nupm.nuon` metadata but
 do not require nupm.
 
 On this machine: `nustro completion fetch <tool>` vendors one into the
-user's `completions/`, which comes first on `NU_LIB_DIRS`. There is no theme
+user's `completions/`, which comes first on `NU_LIB_DIRS`, and `nustro
+completion generate <tool>` writes one there from the tool itself (Nushell
+0.117's `generate completions`: carapace spec, fish or zsh completions, man
+page, `--help`). There is no theme
 fetcher any more — a theme downloaded onto a live machine is state the distro
 keeps out of the config directory; the shipped themes are in `themes/`.
 

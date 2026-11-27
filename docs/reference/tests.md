@@ -33,7 +33,7 @@ tests/
   run.nu              the runner
   lib.nu              what a test needs: scratch, user-dir, nu-l, skip-test
   harness.test.nu     the harness tested with itself
-  completion/         engine, smart, specs, cost — the engine behind Tab
+  completion/         engine, smart, specs, cost, generate — the engine behind Tab
   terminal/           ghostty, wezterm, registry, theme, font — against a fake ghostty and a fake wezterm
   config/             layering, modules, upgrade, install, uninstall, deps, tools — the distro's own mechanics
   pty/                harness.py and menu.test.nu — Tab in a real terminal

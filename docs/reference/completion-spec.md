@@ -273,7 +273,7 @@ Where the line goes depends on whose module it is. Both directories are on
 | The module is | It lives in | The `use` line goes in |
 |---|---|---|
 | shipped by the distro | `completions/` here | `conf/completions.nu`, next to the others, with a comment naming what completes |
-| yours, or fetched (`nustro completion fetch docker`) | `completions/` in your config dir | your own `settings.nu` |
+| yours, fetched (`nustro completion fetch docker`) or generated (`nustro completion generate rg`) | `completions/` in your config dir | your own `settings.nu` |
 
 ```nu
 use <tool>.nu *   # subcommands, flags, <the positionals that matter>

@@ -208,6 +208,17 @@ with `agent completion <tool>`, is
 completer can be asked and every way to watch it answer headless is in
 [Debug Tab](../cookbook/debug-tab.md).
 
+Short of a spec there is `nustro completion generate <tool>`: Nushell 0.117's
+`generate completions` reads the tool's carapace spec, its fish or zsh
+completions, its man page or its `--help`, and writes `extern`s, which the
+command saves in your `completions/`. That is layer 1 learning the tool —
+subcommands and flags answered by Nushell with no process started (`rg --aft`
+in 0.8 ms, 2026-11-27, against 41 ms for one carapace call in the table
+above), a signature for the status line, and something to Tab on a machine
+without carapace. It is not layer 2: nothing is read from the tool's own
+data, described or ranked, and a positional it knows nothing about still goes
+to the external completer.
+
 ## The completer inputs
 
 Nushell 0.116 ([#18791](https://github.com/nushell/nushell/pull/18791),

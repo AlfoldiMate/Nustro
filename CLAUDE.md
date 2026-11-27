@@ -21,7 +21,10 @@ reports `false` there for reasons unrelated to the file. Use `nu -l -c
 ## Rules
 
 - Settings are leaf-key assignments (`$env.config.a.b = ...`), never whole
-  records, and never `$env.config = {...}`.
+  records, and never `$env.config = {...}`. `$env.config.keybindings` and
+  `$env.config.menus` are appended with `++=`, never assigned: since Nushell
+  0.117 an assignment replaces the list, Nushell's default menus and the Tab
+  key with it (`nustro doctor`, "Keys").
 - **Values go in `defaults.nu`, behaviour in `conf/`.** A `conf/` file must
   never assign a value `defaults.nu` owns: it runs after the user's
   `settings.nu` and would silently overwrite it. One concern per `conf/` file;

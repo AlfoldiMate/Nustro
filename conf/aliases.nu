@@ -44,6 +44,11 @@ def duh [path: path = "."]: nothing -> table {
 }
 
 # ripgrep as a table (file, line, text) instead of text.
+#
+# A command of its own, not `@structured` on an `extern "rg"` (Nushell
+# 0.117), which would make every piped `rg` the table: the attribute adds its
+# flags and decoder whatever was typed, so `rg -l foo | lines` came back
+# empty — the file names do not parse as `file:line:text` (tried 2026-11-27).
 def rgt [pattern: string, path: path = "."]: nothing -> table {
   ^rg --line-number --no-heading --with-filename --color never $pattern $path
   | complete

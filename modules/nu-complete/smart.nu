@@ -317,6 +317,19 @@ const BOUNDS = {
 }
 const BOUND_ABOUT = { datetime: ["the last hour" "the last day" "the last week" "the last four weeks" "the last year"] }
 const COMPARISONS = ["<" "<=" ">" ">="]
+# `modified older-than 1wk` (Nushell 0.117) takes the age itself, where `<`
+# takes the moment: the same five bounds, as durations.
+const AGE_OPS = [newer-than older-than]
+const AGES = ["1hr" "1day" "1wk" "4wk" "52wk"]
+const AGE_ABOUT = {
+  newer-than: ["in the last hour" "in the last day" "in the last week" "in the last four weeks" "in the last year"]
+  older-than: ["more than an hour ago" "more than a day ago" "more than a week ago" "more than four weeks ago" "more than a year ago"]
+}
+
+def age-items [op: string]: nothing -> list<record> {
+  let about = ($AGE_ABOUT | get $op)
+  $AGES | enumerate | each {|a| { value: $a.item, description: ($about | get $a.index) } }
+}
 
 def bound-items [type: string]: nothing -> list<record> {
   let t = (if $type == "date" { "datetime" } else { $type })
@@ -329,6 +342,7 @@ def bound-items [type: string]: nothing -> list<record> {
 const OPS = {
   string: ["==" "!=" "=~" "!~" like not-like starts-with ends-with not-starts-with not-ends-with in not-in]
   number: ["==" "!=" "<" "<=" ">" ">=" in not-in]
+  datetime: [newer-than older-than "==" "!=" "<" "<=" ">" ">=" in not-in]
   bool: ["==" "!=" and or xor]
   list: [has not-has in not-in "==" "!="]
 }
@@ -336,7 +350,8 @@ const OPS = {
 def ops-for [type: string]: nothing -> list<string> {
   match $type {
     "string" => $OPS.string
-    "int" | "float" | "number" | "filesize" | "duration" | "datetime" | "date" => $OPS.number
+    "int" | "float" | "number" | "filesize" | "duration" => $OPS.number
+    "datetime" | "date" => $OPS.datetime
     "bool" => $OPS.bool
     _ => (if ($type =~ '^(list|table)') { $OPS.list } else { [] })
   }
@@ -642,7 +657,7 @@ def answer [buffer: string, place: record, vars: table]: nothing -> record<layer
     if $prev_col in $cols and ($last | str starts-with "-" | not $in) and ($last in ($OPS | values | flatten)) {
       let raw = ($partial | str trim --left --char '"' | str trim --left --char "'")
       let type = ($rows | first | get columns | get $prev_col | get type)
-      let offered = (if $last in $COMPARISONS and (bound-items $type | is-not-empty) { bound-items $type } else { value-items $rows $prev_col })
+      let offered = (if $last in $AGE_OPS { age-items $last } else if $last in $COMPARISONS and (bound-items $type | is-not-empty) { bound-items $type } else { value-items $rows $prev_col })
       let items = ($offered | nu-complete filter $raw | each {|r| $r | insert span (replace-span $position ($partial | str length)) })
       return (if ($items | is-empty) { { layer: "no-files", items: ($no_files | dedupe) } } else { { layer: "values", items: $items } })
     }
