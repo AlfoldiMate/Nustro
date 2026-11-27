@@ -57,4 +57,5 @@ export def main []: nothing -> record { terminal status }
 # was sourced long before this ran (docs/concepts/modules.md).
 export def --env "terminal activate" []: nothing -> nothing {
   $env.NERD_FONTS_RELEASE = ($env.NERD_FONTS_RELEASE? | default "https://github.com/ryanoasis/nerd-fonts/releases/latest/download")
+  $env.TERMINAL_FONTS = ($env.TERMINAL_FONTS? | default [])
 }

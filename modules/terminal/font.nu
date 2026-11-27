@@ -1,6 +1,6 @@
 # font — pick a Nerd Font, install it, and let the terminal render the preview
 #
-#   font                              the picker: fifteen popular Nerd Fonts, install and keep
+#   font                              the picker: fifteen popular Nerd Fonts and your own, install and keep
 #   terminal font list                what is in the registry, and what is installed here
 #   terminal font install <name>      download and install it, after asking
 #   terminal font preview <name>      a real window of the terminal in that font, showing a specimen
@@ -55,7 +55,50 @@ use registry.nu *
 # `family` is a claim about the installed font, so nothing trusts it: a font
 # counts as installed only when the terminal resolves the family to itself
 # (`terminal font face`), and this value is only the pattern used to ask.
+#
+# Then yours: TERMINAL_FONTS in settings.nu, a list of records for fonts no
+# release ships — one you patched yourself with the Nerd Fonts font-patcher, a
+# licensed one. Only `name` and `family` are required:
+#
+#   $env.TERMINAL_FONTS = [
+#     { name: "CommitMonoMate", family: "CommitMonoMate Nerd Font Mono",
+#       what: "Commit Mono, my settings", source: "~/fonts/CommitMonoMate" }
+#   ]
+#
+#   source  a directory holding the faces; without it `terminal font install`
+#           has nowhere to get the font from, and the font must already be there
+#   stem    the file stem in it, `<stem>-Regular.otf` and so on (either .otf or
+#           .ttf); by default the family without spaces, which is how the
+#           font-patcher names its output
+#
+# Yours come after the fifteen, and one with a name of theirs replaces it.
 def registry []: nothing -> table {
+  let mine = ($env.TERMINAL_FONTS? | default [])
+  # Checked in a loop, not inside the `each` below: an error raised in a
+  # closure reaches the user as "Eval block failed", without this message.
+  for f in $mine {
+    if ($f.name? | is-empty) or ($f.family? | is-empty) {
+      error make { msg: $"TERMINAL_FONTS: every entry needs a name and a family — ($f | to nuon)" }
+    }
+  }
+  let own = ($mine | each {|f| own-entry $f })
+  let names = ($own | get -o name | default [])
+  (shipped | where name not-in $names) ++ $own
+}
+
+def own-entry [f: record]: nothing -> record {
+  {
+    name: $f.name
+    asset: null
+    stem: ($f.stem? | default ($f.family | str replace --all " " ""))
+    family: $f.family
+    cask: null
+    what: ($f.what? | default "your own")
+    source: (if ($f.source? | is-empty) { null } else { $f.source | path expand })
+  }
+}
+
+def shipped []: nothing -> table {
   [
     { name: "JetBrainsMono"   asset: "JetBrainsMono"   stem: "JetBrainsMonoNerdFont"   family: "JetBrainsMono Nerd Font"   cask: "font-jetbrains-mono-nerd-font"   what: "ligatures, the most installed of them all — and the built-in font of Ghostty and WezTerm" }
     { name: "FiraCode"        asset: "FiraCode"        stem: "FiraCodeNerdFont"        family: "FiraCode Nerd Font"        cask: "font-fira-code-nerd-font"        what: "the original programming ligatures" }
@@ -161,15 +204,24 @@ export def "terminal font install" [
     print $"($name) is already installed"
     return
   }
-  let brew = ($nu.os-info.name == "macos" and (which brew | is-not-empty) and not $archive)
-  let how = if $brew { $"brew install --cask ($f.cask)" } else { $"download ($f.asset) from the Nerd Fonts release into (terminal font dir)" }
+  # One of yours comes from its own directory, or from nowhere.
+  let own = ($f.cask == null)
+  if $own and ($f.source? == null) {
+    error make { msg: $"($name) is not installed, and its TERMINAL_FONTS entry has no `source` to install it from" }
+  }
+  let brew = (not $own and $nu.os-info.name == "macos" and (which brew | is-not-empty) and not $archive)
+  let how = if $own {
+    $"copy ($f.stem)-* from ($f.source) into (terminal font dir)"
+  } else if $brew { $"brew install --cask ($f.cask)" } else { $"download ($f.asset) from the Nerd Fonts release into (terminal font dir)" }
   if not $yes {
     if not ((is-terminal --stdin) and (is-terminal --stdout)) {
       error make { msg: $"($name) is not installed, and there is no terminal to ask on — `terminal font install ($name) --yes`" }
     }
     if ([$how "no"] | input list $"install ($name)?") != $how { print "left alone"; return }
   }
-  if $brew {
+  if $own {
+    install-from-dir $f
+  } else if $brew {
     ^brew install --cask $f.cask
   } else {
     install-from-archive $f
@@ -242,6 +294,25 @@ def install-from-archive [f: record]: nothing -> nothing {
     error make { msg: $"could not install ($f.name): ($e.msg)" }
   }
   rm -rf $tmp
+}
+
+# One of yours: the four faces out of its `source` directory, .otf or .ttf —
+# the font-patcher keeps the format it was given, and a Commit Mono download
+# is .otf.
+def install-from-dir [f: record]: nothing -> nothing {
+  if not ($f.source | path exists) {
+    error make { msg: $"could not install ($f.name): ($f.source) does not exist" }
+  }
+  let wanted = ($FACES | each {|face| [$"($f.stem)-($face).otf" $"($f.stem)-($face).ttf"] } | flatten)
+  let found = (ls $f.source | where type == file | get name | where {|p| ($p | path basename) in $wanted })
+  if ($found | is-empty) {
+    error make { msg: $"could not install ($f.name): ($f.source) holds no ($f.stem)-{Regular,Bold,Italic,BoldItalic}.otf or .ttf" }
+  }
+  let dest = (terminal font dir)
+  mkdir $dest
+  for file in $found { cp $file $dest }
+  print $"  installed ($found | length) faces into ($dest)"
+  register-fonts $found
 }
 
 # What each platform needs after the files land. macOS needs nothing: it scans

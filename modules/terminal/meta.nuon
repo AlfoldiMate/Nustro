@@ -44,5 +44,6 @@
   ]
   knobs: {
     NERD_FONTS_RELEASE: { default: "https://github.com/ryanoasis/nerd-fonts/releases/latest/download", about: "where `terminal font install --archive` fetches from: a mirror's URL, or a directory holding the assets" }
+    TERMINAL_FONTS: { default: [], about: "fonts of your own in `terminal font`, after its fifteen: [{name, family, what?, source?, stem?}] — modules/terminal/font.nu says each field" }
   }
 }

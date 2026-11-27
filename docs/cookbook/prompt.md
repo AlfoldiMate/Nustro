@@ -49,7 +49,9 @@ terminal prompt set os off          # the name without the logo
 terminal prompt set kubernetes left # the current context, before the clock
 ```
 
-Tab completes the option and then its values. On the right a powerline is
+Tab completes the option and then its values. The `git` segment counts
+what it marks: `main !2 ?1 ⇡3` is two files modified, one untracked and
+three commits not pushed ([the legend](../reference/modules/terminal.md#commands)). On the right a powerline is
 mirrored, each segment opened from its left; a segment that is off takes
 its separators with it.
 

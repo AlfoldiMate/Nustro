@@ -6,7 +6,7 @@
 #                           as (resources), the config dir's themes/ as (user)
 #   faces                   one family per line that `+show-face` finds, on top
 #                           of any family whose files are in the user's font
-#                           dir (`HackNerdFont-*.ttf` is “Hack Nerd Font”);
+#                           dir (`HackNerdFont-*.ttf`, or .otf, is “Hack Nerd Font”);
 #                           anything else resolves to “JetBrains Mono”, the way
 #                           Ghostty falls back to its built-in font
 #   settles-at              a unix timestamp in nanoseconds: until then a family
@@ -104,7 +104,7 @@ def show-face [root: path, args: list<string>] {
   let settled = (not ($settles | path exists)) or ((date now | into int) >= (open --raw $settles | str trim | into int))
   # Forward slashes: a backslash is an escape in a glob pattern (and '\\' in
   # single quotes is two of them).
-  let on_disk = ($settled and (glob (($font_dir | str replace -a '\' '/') + $"/($family | str replace -a ' ' '')-*.ttf") | is-not-empty))
+  let on_disk = ($settled and (glob (($font_dir | str replace -a '\' '/') + $"/($family | str replace -a ' ' '')-*.{ttf,otf}") | is-not-empty))
   let face = if ($family in $known) or $on_disk { $family } else { "JetBrains Mono" }
   print $"U+41 « A » found in face “($face)”."
 }

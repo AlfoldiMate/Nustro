@@ -64,15 +64,27 @@ if $nu.os-info.name == "macos" {
 }
 
 # Delete the word before the cursor: Alt+Backspace (Option+Backspace on a
-# Mac), on every platform. Reedline has it on that key in emacs mode only,
-# and on Ctrl+W and Ctrl+Backspace in vi insert — one taken above, the other
-# the same byte as Backspace to a terminal without the Kitty keyboard
-# protocol. Alt+Backspace arrives as ESC DEL whatever the Option keys are
-# set to type (`terminal option`).
-$env.config.keybindings ++= [{
-  name: delete_word_left
-  modifier: alt
-  keycode: backspace
-  mode: [vi_insert vi_normal]
-  event: { edit: backspaceword }
-}]
+# Mac) and Ctrl+Backspace, on every platform. Reedline has the first in
+# emacs mode only, and Ctrl+W and Ctrl+Backspace in vi insert — one taken
+# above, and the other never arrives as itself: without the Kitty keyboard
+# protocol a terminal sends Ctrl+Backspace as the byte 0x08, which is
+# Ctrl+H, and Reedline has plain Backspace on that. So Ctrl+H is the word
+# too, which is what makes Ctrl+Backspace work; the cost is Ctrl+H as a
+# second Backspace. Alt+Backspace arrives as ESC DEL whatever the Option
+# keys are set to type (`terminal option`).
+$env.config.keybindings ++= [
+  {
+    name: delete_word_left
+    modifier: alt
+    keycode: backspace
+    mode: [vi_insert vi_normal]
+    event: { edit: backspaceword }
+  }
+  {
+    name: delete_word_left_ctrl
+    modifier: control
+    keycode: char_h
+    mode: [emacs vi_insert vi_normal]
+    event: { edit: backspaceword }
+  }
+]

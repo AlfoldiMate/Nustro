@@ -41,6 +41,41 @@ def "test list marks what Ghostty finds and what it is using" [] {
   assert equal ($rows | length) 15
 }
 
+def "test TERMINAL_FONTS adds yours after the fifteen, and a name of theirs replaces it" [] {
+  let fake = fake-ghostty
+  faces $fake "Mine Nerd Font Mono"
+  $env.TERMINAL_FONTS = [
+    { name: "Mine", family: "Mine Nerd Font Mono" }
+    { name: "Hack", family: "Hack Patched Nerd Font", what: "my own Hack" }
+  ]
+  let rows = terminal font list
+  assert equal ($rows | length) 16
+  assert equal ($rows | last 2 | get font) [Mine Hack] "yours last, in your order"
+  assert equal ($rows | where font == Mine | get 0) { font: Mine, installed: true, current: false, family: "Mine Nerd Font Mono", what: "your own" }
+  assert equal ($rows | where font == Hack | get family) ["Hack Patched Nerd Font"]
+  let err = try { $env.TERMINAL_FONTS = [{ name: "NoFamily" }]; terminal font list; null } catch {|e| $e.msg }
+  assert ($err | str contains "needs a name and a family") $err
+}
+
+def "test install of one of yours copies its four faces from source, .otf too" [] {
+  let fake = fake-ghostty
+  let src = scratch
+  for f in [Regular Bold Italic BoldItalic] { $"not really a font: ($f)\n" | save ($src | path join $"MineNerdFontMono-($f).otf") }
+  # The rest of a font-patcher output directory, which stays where it is.
+  for f in [MineNerdFont-Regular.otf MineNerdFontMono-Light.otf README.md] { "noise\n" | save ($src | path join $f) }
+  $env.TERMINAL_FONTS = [{ name: "Mine", family: "Mine Nerd Font Mono", source: $src }]
+  terminal font install Mine --yes
+  assert equal (ls (terminal font dir) | get name | path basename | sort) [MineNerdFontMono-Bold.otf MineNerdFontMono-BoldItalic.otf MineNerdFontMono-Italic.otf MineNerdFontMono-Regular.otf]
+  assert equal (terminal font list | where font == Mine | get 0.installed) true
+}
+
+def "test install of one of yours without a source says so" [] {
+  let fake = fake-ghostty
+  $env.TERMINAL_FONTS = [{ name: "Mine", family: "Mine Nerd Font Mono" }]
+  let err = try { terminal font install Mine --yes; null } catch {|e| $e.msg }
+  assert ($err | str contains "no `source`") $err
+}
+
 def "test installed means the face Ghostty names starts with the family" [] {
   let fake = fake-ghostty
   # A face that merely contains the family is a different font.

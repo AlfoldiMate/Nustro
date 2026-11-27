@@ -91,7 +91,7 @@ The font:
 
 | Command | Does |
 |---|---|
-| `terminal font` | the picker: fifteen Nerd Fonts, install what you choose, keep it |
+| `terminal font` | the picker: fifteen Nerd Fonts and yours (`TERMINAL_FONTS`), install what you choose, keep it |
 | `terminal font list` | the registry, and what is installed here — as the terminal being configured sees it |
 | `terminal font install <name>` | Homebrew's cask on macOS, the release archive otherwise |
 | `terminal font preview <name>` | a new window of the terminal in that font, showing a specimen |
@@ -121,6 +121,17 @@ The prompt:
 | `newline` | `true` `false` | `true` | a blank line before each prompt |
 | `depth` | a whole number | `3` | how many directories of the path are shown; 0 for all of it |
 | `transient` | `false` `true` `compact` | `false` | a prompt that has run is redrawn as a single `❯`, so scrollback is commands and their output: `true` with a blank line between one block and the next, `compact` without. Nushell's own, so it works with a `starship.toml` of yours; with `off` there is no prompt to collapse and it waits for a style |
+
+The `git` segment is the branch and its state, each kind with how many —
+`main !2 ?1 ⇡3` is two files modified, one untracked, three commits not
+pushed; a clean, pushed branch shows its name alone:
+
+| | | | |
+|---|---|---|---|
+| `!` | modified, not staged | `+` | staged |
+| `?` | untracked | `✘` | deleted |
+| `»` | renamed | `$` | stashed |
+| `=` | in conflict | `⇡` `⇣` `⇕` | ahead of the remote, behind it, both |
 
 Theme names are Tab-completable everywhere they are taken: the palettes, or
 Ghostty's once `--ghostty` is on the line.
@@ -190,9 +201,15 @@ name them where the cost or the behaviour is one backend's.
 
 ## Configuration
 
-One knob, `NERD_FONTS_RELEASE`: where `terminal font install --archive` takes the
+Two knobs. `NERD_FONTS_RELEASE`: where `terminal font install --archive` takes the
 archives from — the Nerd Fonts release by default, a mirror's URL, or a
 directory that already holds the assets (an offline machine; the tests).
+`TERMINAL_FONTS`: fonts of your own, listed after the fifteen — one you patched
+with the Nerd Fonts font-patcher, a licensed one — as records of `name` and
+`family`, and optionally `what`, `source` (a directory `terminal font install`
+copies the four faces from, .otf or .ttf) and `stem` (their file stem, the
+family without spaces by default); one with a shipped name replaces it
+([Font](../../cookbook/font.md#a-font-of-your-own)).
 Three pieces of state: what `terminal theme use` renders into `<your
 dir>/.state/theme/` — `theme.nuon`, `starship.toml`, `ls_colors`, a Ghostty
 theme file (`ghostty/<slug>`) or a WezTerm scheme (`wezterm/nustro-<slug>.toml`)
@@ -344,7 +361,7 @@ registry.nu  the terminal registry: installed, running, the target, and the verb
 
 ## Tests
 
-`nu tests/run.nu terminal/` — 92 tests in `tests/terminal/` (2026-10-02;
+`nu tests/run.nu terminal/` — 93 tests in `tests/terminal/` (2026-10-02;
 70 took 4.4 s on an M-series Mac on 2026-09-20) against a fake `ghostty` (`tests/fixtures/ghostty/fake.nu`,
 put first on PATH by `fake-ghostty` in `tests/lib.nu`) that answers
 `+show-config` from the config chain the way Ghostty settles it,

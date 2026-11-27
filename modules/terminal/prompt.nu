@@ -127,6 +127,23 @@ const DIRECTORY_ICONS = {
   Documents: "\u{f0219} ", Downloads: "\u{f019} ", Music: "\u{f075a} ", Pictures: "\u{f03e} ", Developer: "\u{f0c8b} "
 }
 
+# The branch's state, each kind with how many: `!2 ?1 ⇡3` is two files
+# modified, one untracked, three commits not pushed. starship's own symbols,
+# which say only that there are some. Each carries its space, so the formats
+# add none.
+const GIT_COUNTS = {
+  conflicted: '=${count} '
+  stashed: '\$${count} '
+  deleted: "\u{2718}${count} "
+  renamed: "\u{bb}${count} "
+  modified: '!${count} '
+  staged: '+${count} '
+  untracked: '?${count} '
+  ahead: "\u{21e1}${count} "
+  behind: "\u{21e3}${count} "
+  diverged: "\u{21d5}\u{21e1}${ahead_count}\u{21e3}${behind_count} "
+}
+
 # The mark is empty on purpose: Nushell's own indicators (conf/prompt.nu) are
 # drawn after the prompt and say which vi mode the line is in.
 const CHARACTER = {
@@ -261,7 +278,7 @@ def powerline-modules [o: record]: nothing -> record {
       style: "bg:tint_yellow"
       format: (if $o.icons { '[[ $symbol $branch ](fg:on_tint bg:tint_yellow)]($style)' } else { '[[ $branch ](fg:on_tint bg:tint_yellow)]($style)' })
     }
-    git_status: { style: "bg:tint_yellow", format: '[[($all_status$ahead_behind )](fg:on_tint bg:tint_yellow)]($style)' }
+    git_status: ({ style: "bg:tint_yellow", format: '[[($all_status$ahead_behind)](fg:on_tint bg:tint_yellow)]($style)' } | merge $GIT_COUNTS)
     conda: {
       symbol: (if $o.icons { " \u{f10c} " } else { " conda " })
       style: "fg:on_tint bg:tint_teal"
@@ -337,7 +354,7 @@ def text-modules [o: record, bracketed: bool]: nothing -> record {
       style: "fg:text_yellow"
       format: (if $o.icons { cell '$symbol $branch' $bracketed } else { (word "on" $words) + (cell '$branch' $bracketed) })
     }
-    git_status: { style: "fg:text_yellow", format: (if $bracketed { '([\[$all_status$ahead_behind\]]($style) )' } else { '[($all_status$ahead_behind )]($style)' }) }
+    git_status: ({ style: "fg:text_yellow", format: (if $bracketed { '([\[ $all_status$ahead_behind\]]($style) )' } else { '[($all_status$ahead_behind)]($style)' }) } | merge $GIT_COUNTS)
     conda: {
       symbol: (if $o.icons { "\u{f10c} " } else { "conda " })
       style: "fg:text_teal"

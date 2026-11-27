@@ -35,6 +35,30 @@ To stop pinning and let Ghostty's own config decide again:
 terminal set { font-family: null }
 ```
 
+## A font of your own
+
+A font no Nerd Fonts release ships — one you built and patched yourself — goes
+in `TERMINAL_FONTS` in your `settings.nu`, and from the next shell it is a row of
+`terminal font` like the fifteen:
+
+```nu
+$env.TERMINAL_FONTS = [
+  { name: "CommitMonoMate", family: "CommitMonoMate Nerd Font Mono", what: "my Commit Mono", source: "~/Downloads/CommitMonoMateV143/NerdFont" }
+]
+```
+
+`family` is what the terminal calls it, the same test as for the fifteen: the
+font counts as installed when `ghostty +show-face` answers with it. `source` is
+where `terminal font install CommitMonoMate` copies `<stem>-Regular`, `-Bold`,
+`-Italic` and `-BoldItalic` from, as .otf or .ttf; `stem` is the family without
+spaces unless you say otherwise, which is how the font-patcher names what it
+writes. Without a `source` the font has to be installed already. There is no
+cask, so Homebrew is never asked.
+
+Run on 2026-11-08 with a Commit Mono from commitmono.com patched by font-patcher
+3.5.1 (`--complete --mono`): `terminal font list | last` said `CommitMonoMate`,
+installed, family `CommitMonoMate Nerd Font Mono`.
+
 ## Install one by hand
 
 `terminal font install <name>` uses Homebrew's cask on macOS (so `brew upgrade` keeps

@@ -285,3 +285,24 @@ def "test the picker needs a terminal and says what does not" [] {
   let err = try { terminal prompt; null } catch {|e| $e.msg }
   assert ($err | str contains "terminal prompt status") $err
 }
+
+def "test the git status counts what it marks" [] {
+  if (which starship | is-empty) or (which git | is-empty) { skip-test "needs starship and git" }
+  let o = fresh
+  let repo = scratch
+  let f = scratch | path join starship.toml
+  cd $repo
+  ^git init -q -b main
+  ^git -c user.name=t -c user.email=t@t commit -q --allow-empty -m first
+  "a" | save a.txt
+  "b" | save b.txt
+  ^git add a.txt
+  for style in [powerline plain bracketed minimal] {
+    terminal prompt config $style $o | upsert palettes { distro: (shipped | get palettes.distro) } | to toml | save -f $f
+    let r = with-env { STARSHIP_CONFIG: $f, STARSHIP_SHELL: nu } { ^starship prompt --terminal-width 120 | complete }
+    assert equal ($r.stderr | str trim) "" $"($style): ($r.stderr)"
+    let text = $r.stdout | ansi strip
+    assert ($text | str contains "+1 ?1") $"($style) counts one staged and one untracked: ($text)"
+    assert not ($text | str contains "?1  ") $"($style) leaves one space after the status: ($text)"
+  }
+}

@@ -110,7 +110,18 @@ format = '[[ $symbol $branch ](fg:on_tint bg:tint_yellow)]($style)'
 
 [git_status]
 style = "bg:tint_yellow"
-format = '[[($all_status$ahead_behind )](fg:on_tint bg:tint_yellow)]($style)'
+format = '[[($all_status$ahead_behind)](fg:on_tint bg:tint_yellow)]($style)'
+# Each kind with how many, and its own space: `!2 ?1 ⇡3`.
+conflicted = '=${count} '
+stashed = '\$${count} '
+deleted = '✘${count} '
+renamed = '»${count} '
+modified = '!${count} '
+staged = '+${count} '
+untracked = '?${count} '
+ahead = '⇡${count} '
+behind = '⇣${count} '
+diverged = '⇕⇡${ahead_count}⇣${behind_count} '
 
 [nodejs]
 symbol = ""
